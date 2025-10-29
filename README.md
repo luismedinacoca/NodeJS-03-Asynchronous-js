@@ -44,3 +44,27 @@ fs.readFile(`${__dirname}/dog.txt`, "utf-8", (err, data) => {
     })
 })
 ```
+
+## 📚 Lecture 042: From Callback Hell to Promises
+
+### 1. Fixing to the **`then`** and **`catch`** structure:
+```js
+const fs = require('fs');
+const superagent = require('superagent')
+
+fs.readFile(`${__dirname}/dog.txt`, "utf-8", (err, data) => {
+  console.log(`Breed: ${data}`);
+
+  superagent
+    .get(`https://dog.ceo/api/breed/${data}/images/random`)
+    .then((res) =>{  //👈🏽 ✅
+      console.log(res.body.message);
+      fs.writeFile('dog-img.txt', res.body.message, (err) => {
+        console.log('Random image saved to ddog-img.txt');
+      } )
+    })
+    .catch((err) => {  //👈🏽 ✅
+      console.log(err.message);
+    })
+})
+```
