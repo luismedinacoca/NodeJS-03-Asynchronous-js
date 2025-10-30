@@ -30,8 +30,32 @@ const getDogPic = async () => {
     await writeFilePro('dog-img.txt', res.body.message);
     console.log('Random dog image saved to file!');
   } catch(err){
-    console.log(err.message);
+    console.log(err);
+    throw err;
   }
+  return '2. READY 🐶 🐶 🐶';
 }
 
-getDogPic();
+/*
+console.log('1. Will get dog pics');
+getDogPic()
+  .then( (value) => {
+    console.log(value);
+    console.log('3. Done getting dog pics!');
+  })
+  .catch(err => {
+    console.log("Error 💥");
+  })
+*/
+
+// self executed async function:
+(async () =>{
+  try{
+    console.log("1️⃣ Will get dog pics!")
+    const pics = await getDogPic();
+    console.log(pics);
+    console.log("2️⃣ Done getting dog pics!");
+  } catch(err){
+    console.log("Error 💥");
+  }
+})()

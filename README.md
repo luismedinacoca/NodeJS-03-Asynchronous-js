@@ -203,10 +203,212 @@ const getDogPic = async () => {
 getDogPic();
 ```
 
+## 📚 Lecture 045: Returning Values from Async Functions
 
+### 1. Adding **`console.log()`** in orde to know how they work:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+}
+console.log('1. Will get dog pics');
+getDogPic();
+console.log('2. done getting dog pics!');
+```
 
+Outcome:
+```text
+1. Will get dog pics
+2. Done getting dog pics!
+Breed: pitbull
+https://images.dog.ceo/breeds/pitbull/20190801_154956.jpg
+Random dog image saved to file!
+```
 
+### 2. Adding a **`return`** inside getDogPic() function:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+  return '2. READY 🐶 🐶 🐶';
+}
+console.log('1. Will get dog pics');
+const pic = getDogPic();
+console.log(pic);
+console.log('3. Done getting dog pics!');
+```
 
+Outcome:
+```text
+1. Will get dog pics
+Promise { <pending> }  👈🏽 😪
+3. Done getting dog pics!
+Breed: pitbull
+https://images.dog.ceo/breeds/pitbull/dog-5437227_640.jpg
+Random dog image saved to file!
+```
+
+### 3. Want the return inside the promise:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+  return '2. READY 🐶 🐶 🐶';
+}
+console.log('1. Will get dog pics');
+getDogPic().then( (value) => {
+  console.log(value);
+  console.log('3. Done getting dog pics!');
+})
+```
+Outcome:
+```text
+1. Will get dog pics
+Breed: pitbull
+https://images.dog.ceo/breeds/pitbull/dog-3981540_1280.jpg
+Random dog image saved to file!
+2. READY 🐶 🐶 🐶
+3. Done getting dog pics!
+```
+
+### 4. No hadling error:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/doggg.txt`)  // 👈🏽✅
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+  return '2. READY 🐶 🐶 🐶';
+}
+console.log('1. Will get dog pics');
+getDogPic().then( (value) => {
+  console.log(value);
+  console.log('3. Done getting dog pics!');
+})
+```
+
+Outcome:
+```text
+1. Will get dog pics
+undefined
+2. READY 🐶 🐶 🐶
+3. Done getting dog pics!
+```
+
+### 5. Adding a**`throw(err)`** and a **`.catch(err){...}`**:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/doggg.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err);
+    throw err;  // 👈🏽 ✅
+  }
+  return '2. READY 🐶 🐶 🐶';
+}
+console.log('1. Will get dog pics');
+getDogPic()
+  .then( (value) => {
+    console.log(value);
+    console.log('3. Done getting dog pics!');
+  })
+  .catch(err => {  // 👈🏽 ✅
+    console.log("Error 💥");
+  })
+```
+Otcome:
+```text
+1. Will get dog pics
+I could not dind that file 💥
+Error 💥
+```
+
+### 5. Create a Self executed async function:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err);
+    throw err;
+  }
+  return '2. READY 🐶 🐶 🐶';
+}
+
+// self executed async function:
+(async () =>{
+  try{
+    console.log("1️⃣ Will get dog pics!")
+    const pics = await getDogPic();
+    console.log(pics);
+    console.log("2️⃣ Done getting dog pics!");
+  } catch(err){
+    console.log("Error 💥");
+  }
+})()
+```
+
+Outcome:
+```text
+1️⃣ Will get dog pics!
+Breed: pitbull
+https://images.dog.ceo/breeds/pitbull/louie.jpg
+Random dog image saved to file!
+2. READY 🐶 🐶 🐶
+2️⃣ Done getting dog pics!
+```
 
 
 
