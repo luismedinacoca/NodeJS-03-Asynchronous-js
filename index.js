@@ -19,43 +19,19 @@ const writeFilePro = (file, data) => {
   })
 }
 
-/*
-readFilePro(`${__dirname}/dog.txt`)
-.then(data => {
-  console.log(`Breed: ${data}`);
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+}
 
-  superagent
-    .get(`https://dog.ceo/api/breed/${data}/images/random`)
-    .then((res) =>{
-      console.log(res.body.message);
-      fs.writeFile('dog-img.txt', res.body.message, (err) => {
-        console.log('Random image saved to ddog-img.txt');
-      } )
-    })
-    .catch((err) => {
-      console.log(err.message);
-    })
-})
-*/
-
-readFilePro(`${__dirname}/dog.txt`)
-.then(data => {
-  console.log(`Breed: ${data}`);
-  return superagent
-    .get(`https://dog.ceo/api/breed/${data}/images/random`)
-})
-.then((res) =>{
-  console.log(res.body.message);
-  /*
-  fs.writeFile('dog-img.txt', res.body.message, (err) => {
-    console.log('Random image saved to dog-img.txt');
-  })
-  */
-  return writeFilePro('dog-img.txt', res.body.message);
-})
-.then(() => {
-  console.log('Random dog image saved to file!');
-})
-.catch((err) => {
-  console.log(err.message);
-})
+getDogPic();

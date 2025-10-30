@@ -149,3 +149,66 @@ readFilePro(`${__dirname}/dog.txt`)
   console.log(err.message);
 })
 ```
+
+## 📚 Lecture 044: Consuming Promises with Async/Await
+
+### 1. Apply **`Async`** and **`await`**:
+```js
+/*
+readFilePro(`${__dirname}/dog.txt`)
+.then(data => {
+  console.log(`Breed: ${data}`);
+*/
+const getDogPic = async () => {
+  const data = await readFilePro(`${__dirname}/dog.txt`)
+  console.log(`Breed: ${data}`);
+
+  /*
+    return superagent.get(`https://dog.ceo/api/breed/${data}/images/random`)
+  })
+  .then((res) =>{
+    console.log(res.body.message);
+  */
+  const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+  console.log(res.body.message);
+
+  /*
+    return writeFilePro('dog-img.txt', res.body.message);
+  })
+  .then(() => {
+    console.log('Random dog image saved to file!');
+  })
+  */
+  await writeFilePro('dog-img.txt', res.body.message);
+  console.log('Random dog image saved to file!');
+}
+```
+
+### 2. How handling errors:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message);
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err.message);
+  }
+}
+getDogPic();
+```
+
+
+
+
+
+
+
+
+
+
