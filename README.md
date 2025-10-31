@@ -411,6 +411,119 @@ Random dog image saved to file!
 ```
 
 
+## 📚 Lecture 046: Waiting for Multiple Promises Simultaneously
+
+### 1. Adding at least 2 more promises with superagent to the same endpoint.
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res1Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);  // 👈🏽 ✅
+    const res2Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);  // 👈🏽 ✅
+    const res3Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);  // 👈🏽 ✅
+    console.log(res.body.message);
+  
+    await writeFilePro('dog-img.txt', res.body.message); // ❌
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err);
+    throw err;
+  }
+  return '2️⃣  ✨READY 🐶 🐶 🐶✨';
+}
+```
+
+Outcome:
+```
+[nodemon] starting `node index.js`
+1️⃣  Will get dog pics!
+Breed: pitbull
+ReferenceError: res is not defined
+    at getDogPic (/Users/luismedina/Desktop/WORKSPACE/NODE/complete-node-bootcamp/03-Asynchronous-js/index.js:31:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async /Users/luismedina/Desktop/WORKSPACE/NODE/complete-node-bootcamp/03-Asynchronous-js/index.js:58:18
+Error 💥
+```
 
 
+### 2. Handling more than one Promises simultaneously:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res1Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const res2Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const res3Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const allResPro = await Promise.all([res1Pro, res2Pro, res3Pro]);  // 👈🏽 ✅
+    const images =allResPro.map(res => res.body.message)  // 👈🏽 ✅
+    console.log(images);  // 👈🏽 ✅
+  
+    await writeFilePro('dog-img.txt', res.body.message); // ❌
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err);
+    throw err;
+  }
+  return '2️⃣  ✨READY 🐶 🐶 🐶✨';
+}
+```
 
+Outcome:
+```
+nodemon] starting `node index.js`
+1️⃣  Will get dog pics!
+Breed: pitbull
+[
+  'https://images.dog.ceo/breeds/pitbull/20190710_143021.jpg',
+  'https://images.dog.ceo/breeds/pitbull/20190710_143021.jpg',
+  'https://images.dog.ceo/breeds/pitbull/pitbull_dog.jpg'
+]
+ReferenceError: res is not defined
+    at getDogPic (/Users/luismedina/Desktop/WORKSPACE/NODE/complete-node-bootcamp/03-Asynchronous-js/index.js:34:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async /Users/luismedina/Desktop/WORKSPACE/NODE/complete-node-bootcamp/03-Asynchronous-js/index.js:59:18
+Error 💥
+```
+
+### 3. Fixing the writeFilePro part:
+```js
+const getDogPic = async () => {
+  try{
+    const data = await readFilePro(`${__dirname}/dog.txt`)
+    console.log(`Breed: ${data}`);
+  
+    const res1Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const res2Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const res3Pro = await superagent.get(`https://dog.ceo/api/breed/${data}/images/random`);
+    const allResPro = await Promise.all([res1Pro, res2Pro, res3Pro]);
+    const images =allResPro.map(res => res.body.message)
+    console.log(images);
+  
+    await writeFilePro('dog-img.txt', images.join('\n'));  // 👈🏽 ✅
+    console.log('Random dog image saved to file!');
+  } catch(err){
+    console.log(err);
+    throw err;
+  }
+  return '2️⃣  ✨READY 🐶 🐶 🐶✨';
+}
+```
+
+Outcome:
+```bash
+[nodemon] starting `node index.js`
+1️⃣  Will get dog pics!
+Breed: pitbull
+[
+  'https://images.dog.ceo/breeds/pitbull/louie.jpg',
+  'https://images.dog.ceo/breeds/pitbull/20190801_154956.jpg',
+  'https://images.dog.ceo/breeds/pitbull/20190801_154956.jpg'
+]
+Random dog image saved to file!
+2️⃣  ✨READY 🐶 🐶 🐶✨
+3️⃣  Done getting dog pics!
+```
